@@ -1,6 +1,6 @@
 import type { Language } from './languages.ts';
 import en from './messages/en.ts';
-import jp from './messages/jp.ts';
+import ja from './messages/ja.ts';
 import zhTw from './messages/zh-TW.ts';
 
 /**
@@ -105,5 +105,5 @@ export interface Messages {
 export const MESSAGES: Record<Language, Messages> = {
 	en,
 	'zh-TW': zhTw,
-	jp,
+	ja,
 };

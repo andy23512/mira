@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LanguageContext } from './LanguageContext.ts';
-import { HTML_LANG, STORAGE_KEY, detectLanguage, formatCount, isLanguage, type Language } from './languages.ts';
+import { STORAGE_KEY, detectLanguage, formatCount, parseStoredLanguage, type Language } from './languages.ts';
 import { MESSAGES } from './messages.ts';
 
 function readStoredLanguage(): Language | null {
 	try {
 		const stored = localStorage.getItem(STORAGE_KEY);
-		return isLanguage(stored) ? stored : null;
+		return parseStoredLanguage(stored);
 	} catch {
 		// Storage can be blocked (private mode, strict cookie settings).
 		return null;
@@ -38,7 +38,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 	useEffect(() => {
 		const messages = MESSAGES[language];
-		document.documentElement.lang = HTML_LANG[language];
+		document.documentElement.lang = language;
 		document.title = messages.pageTitle;
 		setMeta('meta[name="description"]', messages.pageDescription);
 		setMeta('meta[property="og:title"]', messages.pageTitle);

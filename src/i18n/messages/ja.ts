@@ -1,6 +1,6 @@
 import type { Messages } from "../messages.ts";
 
-const jp: Messages = {
+const ja: Messages = {
   pageTitle: "Mira — CharaChorder 学習曲線パーセンタイル",
   pageDescription:
     "CharaChorder デバイスの学習曲線パーセンタイルを調べる非公式ツールです。",
@@ -120,4 +120,4 @@ const jp: Messages = {
     `曲線は ${date} の「Tangent による非公式 CharaChorder・Forge 習得状況統計」から生成しました。非公式であり、CharaChorder とは関係ありません。<a>GitHub のソースコード</a>。`,
 };
 
-export default jp;
+export default ja;

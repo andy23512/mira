@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { detectLanguage, formatCount, isLanguage, LANGUAGES } from '../src/i18n/languages.ts';
+import { detectLanguage, formatCount, isLanguage, LANGUAGES, parseStoredLanguage } from '../src/i18n/languages.ts';
 import { MESSAGES } from '../src/i18n/messages.ts';
 import { parseRich } from '../src/i18n/rich.ts';
 
 describe('detectLanguage', () => {
-	it('maps Japanese to jp and Traditional Chinese to zh-TW', () => {
-		assert.equal(detectLanguage(['ja']), 'jp');
-		assert.equal(detectLanguage(['ja-JP']), 'jp');
+	it('maps Japanese to ja and Traditional Chinese to zh-TW', () => {
+		assert.equal(detectLanguage(['ja']), 'ja');
+		assert.equal(detectLanguage(['ja-JP']), 'ja');
 		assert.equal(detectLanguage(['zh-TW']), 'zh-TW');
 		assert.equal(detectLanguage(['zh-Hant-HK']), 'zh-TW');
 		assert.equal(detectLanguage(['en-US']), 'en');
@@ -19,16 +19,32 @@ describe('detectLanguage', () => {
 	});
 
 	it('takes the first supported language and defaults to English', () => {
-		assert.equal(detectLanguage(['fr', 'ja']), 'jp');
+		assert.equal(detectLanguage(['fr', 'ja']), 'ja');
 		assert.equal(detectLanguage(['fr']), 'en');
 		assert.equal(detectLanguage([]), 'en');
+	});
+});
+
+describe('parseStoredLanguage', () => {
+	it('reads a saved language', () => {
+		assert.equal(parseStoredLanguage('zh-TW'), 'zh-TW');
+		assert.equal(parseStoredLanguage('ja'), 'ja');
+	});
+
+	it('reads Japanese saved as "jp" (the old code) as "ja"', () => {
+		assert.equal(parseStoredLanguage('jp'), 'ja');
+	});
+
+	it('is null for nothing or an unsupported value', () => {
+		assert.equal(parseStoredLanguage(null), null);
+		assert.equal(parseStoredLanguage('klingon'), null);
 	});
 });
 
 describe('isLanguage / formatCount', () => {
 	it('accepts only the supported codes', () => {
 		for (const { id } of LANGUAGES) assert.ok(isLanguage(id));
-		assert.ok(!isLanguage('ja'));
+		assert.ok(!isLanguage('jp'));
 		assert.ok(!isLanguage(null));
 	});
 
@@ -72,7 +88,7 @@ describe('MESSAGES', () => {
 	it('points each language at its own blog edition', () => {
 		assert.match(MESSAGES.en.milestoneNoteUrl, /\/blog\//);
 		assert.match(MESSAGES['zh-TW'].milestoneNoteUrl, /\/blog-zh-tw\//);
-		assert.match(MESSAGES.jp.milestoneNoteUrl, /\/blog-ja\//);
+		assert.match(MESSAGES.ja.milestoneNoteUrl, /\/blog-ja\//);
 	});
 
 	it('writes the rich messages with the tags the page expects', () => {

@@ -37,7 +37,7 @@ describe('rankLabel', () => {
 	it('adds the word percentile in the full form', () => {
 		assert.equal(rankLabel(en, { percentile: 37.5, beyond: null, at: {} }, true), '38th percentile');
 		assert.equal(rankLabel(MESSAGES['zh-TW'], { percentile: 37.5, beyond: null, at: {} }, true), '第 38 百分位');
-		assert.equal(rankLabel(MESSAGES.jp, { percentile: 37.5, beyond: null, at: {} }, true), '38 パーセンタイル');
+		assert.equal(rankLabel(MESSAGES.ja, { percentile: 37.5, beyond: null, at: {} }, true), '38 パーセンタイル');
 	});
 
 	it('names the bound outside the fitted span', () => {
