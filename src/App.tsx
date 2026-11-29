@@ -3,6 +3,9 @@ import { CurveChart } from './components/CurveChart.tsx';
 import { CurveTable } from './components/CurveTable.tsx';
 import { Forecast } from './components/Forecast.tsx';
 import { RecordEditor } from './components/RecordEditor.tsx';
+import { Rich } from './i18n/Rich.tsx';
+import { useLanguage } from './i18n/LanguageContext.ts';
+import { LANGUAGES, isLanguage } from './i18n/languages.ts';
 import { curves, isWithinFit, placePoint, usableSeries } from './lib/curves.ts';
 import { rankLabel } from './lib/format.ts';
 import { loadRecords, saveRecords, toPoints } from './lib/records.ts';
@@ -12,6 +15,7 @@ import { SPEED_MILESTONES } from './lib/speedMilestones.ts';
 const COMBINED = 'CC1 & CC2 & M4G';
 
 export function App() {
+	const { language, setLanguage, messages, count } = useLanguage();
 	const [own, setOwn] = useState(loadRecords);
 	const [seriesName, setSeriesName] = useState(usableSeries[0]?.name ?? '');
 	const [showScatter, setShowScatter] = useState(false);
@@ -27,48 +31,61 @@ export function App() {
 			? placePoint(series, latest.days, latest.wpm)
 			: null;
 
+	const combinedRecords = count(curves.series.find((s) => s.name === COMBINED)?.n ?? 0);
+	const milestoneItems = SPEED_MILESTONES.map((milestone) =>
+		messages.milestoneItem(milestone.wpm, messages.milestoneDescriptions[milestone.wpm]),
+	).join(messages.milestoneSeparator);
+
 	return (
 		<div className="page">
 			<header className="masthead">
-				<h1>Mira</h1>
-				<p>
-					Where a CharaChorder typing speed sits among everyone else's, at the same point in
-					their practice. Percentile learning curves fitted to{' '}
-					{curves.series.find((s) => s.name === COMBINED)?.n.toLocaleString()} shared records.
-				</p>
+				<div className="masthead-top">
+					<h1>Mira</h1>
+					<label className="field language-field">
+						<span>{messages.languageLabel}</span>
+						<select
+							value={language}
+							onChange={(event) => {
+								if (isLanguage(event.target.value)) setLanguage(event.target.value);
+							}}
+						>
+							{LANGUAGES.map((option) => (
+								<option key={option.id} value={option.id}>
+									{option.name}
+								</option>
+							))}
+						</select>
+					</label>
+				</div>
+				<p>{messages.lead(combinedRecords)}</p>
 			</header>
 
 			<div className="filters">
 				<label className="field">
-					<span>Device</span>
+					<span>{messages.deviceLabel}</span>
 					<select value={series.name} onChange={(event) => setSeriesName(event.target.value)}>
 						{usableSeries.map((candidate) => (
 							<option key={candidate.name} value={candidate.name}>
-								{candidate.name} ({candidate.n.toLocaleString()} records)
+								{messages.deviceOption(candidate.name, count(candidate.n))}
 							</option>
 						))}
 					</select>
 				</label>
-				<p className="note">
-					Days {series.daysRange[0]}–{series.daysRange[1]} were fitted; no band is drawn past
-					them.
-				</p>
+				<p className="note">{messages.fitNote(series.daysRange[0], series.daysRange[1])}</p>
 				<label className="field field-checkbox">
 					<input
 						type="checkbox"
 						checked={showScatter}
 						onChange={(event) => setShowScatter(event.target.checked)}
 					/>
-					<span>Show all {series.n.toLocaleString()} records</span>
+					<span>{messages.showAllRecords(count(series.n))}</span>
 				</label>
 			</div>
 
 			{latest && !placed && (
 				<div className="card">
 					<p className="note">
-						Your latest record lands on day {latest.days}, past day {series.daysRange[1]} —
-						the last day {series.name} has any record for. There is nothing to compare it
-						against, so no percentile is named for it here or in the table.
+						{messages.beyondFit(latest.days, series.daysRange[1], series.name)}
 					</p>
 				</div>
 			)}
@@ -77,15 +94,15 @@ export function App() {
 				<div className="card">
 					<div className="readout">
 						<div className="stat">
-							<span className="stat-value">{rankLabel(placed)}</span>
+							<span className="stat-value">{rankLabel(messages, placed)}</span>
 							<span className="stat-label">
-								your latest record on {series.name}, at day {latest.days}
+								{messages.latestRecordLabel(series.name, latest.days)}
 							</span>
 						</div>
 						<div className="stat">
 							<span className="stat-value">{latest.wpm.toFixed(1)}</span>
 							<span className="stat-label">
-								words per minute · median at day {latest.days} is {placed.at[0.5].toFixed(1)}
+								{messages.wpmLabel(latest.days, placed.at[0.5].toFixed(1))}
 							</span>
 						</div>
 					</div>
@@ -94,39 +111,36 @@ export function App() {
 			)}
 
 			<div className="card">
-				<h2>{series.name} learning curve percentiles</h2>
+				<h2>{messages.curvesTitle(series.name)}</h2>
 				<CurveChart series={series} points={points} records={showScatter ? series.points : []} />
 				<div className="legend">
 					<span className="legend-item">
 						<span className="swatch" style={{ background: 'var(--band-outer)' }} />
-						10th–90th percentile
+						{messages.bandOuter}
 					</span>
 					<span className="legend-item">
 						<span className="swatch" style={{ background: 'var(--band-inner)' }} />
-						25th–75th percentile
+						{messages.bandInner}
 					</span>
 					<span className="legend-item">
 						<span className="swatch line" style={{ background: 'var(--band-median)' }} />
-						Median (50th)
+						{messages.median}
 					</span>
 					{showScatter && (
 						<span className="legend-item">
 							<span className="swatch dot" style={{ background: 'var(--text-muted)' }} />
-							Every record
+							{messages.everyRecord}
 						</span>
 					)}
 					{points.length > 0 && (
 						<span className="legend-item">
 							<span className="swatch line" style={{ background: 'var(--accent)' }} />
-							Your records
+							{messages.yourRecords}
 						</span>
 					)}
 				</div>
 				<p className="note">
-					Each curve is <code>wpm = a · days^b</code>, fitted to the {series.n.toLocaleString()}{' '}
-					records for this device by minimising pinball loss on log(wpm) — a quantile
-					regression, so the 90th-percentile curve really is the 90th percentile of records at
-					every day, not a shifted average.
+					<Rich text={messages.modelNote(count(series.n))} />
 				</p>
 				<div className="legend">
 					{SPEED_MILESTONES.map((milestone) => (
@@ -135,72 +149,41 @@ export function App() {
 								className="swatch line"
 								style={{ background: `var(--speed-${milestone.wpm})` }}
 							/>
-							{milestone.wpm} wpm — {milestone.label}
+							{messages.milestoneLegend(milestone.wpm, messages.milestoneLabels[milestone.wpm])}
 						</span>
 					))}
 				</div>
 				<p className="note">
-					The dashed lines mark notable typing speeds from{' '}
-					<a
-						href="https://andy23512.github.io/blog/tangent-s-unofficial-charachorder-and-forge-learning-progress-statistic/#Speed-Achievement-Stats"
-						target="_blank"
-						rel="noopener"
-					>
-						Tangent's Speed Achievement Stats
-					</a>
-					: {SPEED_MILESTONES.map((milestone, i) => (
-						<span key={milestone.wpm}>
-							{i > 0 && '; '}
-							{milestone.wpm} wpm is {milestone.description.charAt(0).toLowerCase()}
-							{milestone.description.slice(1).replace(/\.$/, '')}
-						</span>
-					))}
-					.
+					<Rich text={messages.milestoneNote(milestoneItems)} href={messages.milestoneNoteUrl} />
 				</p>
 			</div>
 
 			<RecordEditor value={own} onChange={setOwn} />
 
 			<div className="card">
-				<h2>Table view</h2>
+				<h2>{messages.tableTitle}</h2>
 				<CurveTable series={series} points={points} />
 			</div>
 
 			<footer>
 				<details>
-					<summary>How to read this, and what it does not say</summary>
+					<summary>{messages.readSummary}</summary>
 					<p className="note">
-						One record counts as one observation. The source spreadsheet holds no identity for
-						anyone who contributed, by design, so these curves describe the distribution of{' '}
-						<em>records</em>, not of <em>people</em>: someone who logs their speed daily weighs
-						more than someone who logs it twice.
+						<Rich text={messages.readOneRecord} />
 					</p>
 					<p className="note">
-						The <code>{COMBINED}</code> series follows someone across a device change, so it
-						takes in the two transfer datasets as well:{' '}
-						{curves.series.find((s) => s.name === COMBINED)?.n.toLocaleString()} records, more
-						than CC1, CC2 and M4G together. Each single-device series stops at the switch and
-						counts nothing logged after it.
+						<Rich text={messages.readCombined(COMBINED, combinedRecords)} />
 					</p>
 					<p className="note">
-						The tail of every series is thin — 95% of {series.name}'s records fall on or before
-						day {series.denseTo}, out of a fitted range that runs to day {series.daysRange[1]}.
-						The band past that mark is drawn from few records and reads far more confident than
-						it is.
+						{messages.readThinTail(series.name, series.denseTo, series.daysRange[1])}
 					</p>
-					<p className="note">
-						CCL, CCX and the two transfer series are left out: they have too few records, or
-						they start weeks in, which leaves the exponent fixed by too short a stretch of the
-						curve to extrapolate back to day 1.
-					</p>
+					<p className="note">{messages.readLeftOut}</p>
 				</details>
 				<p className="note">
-					Curves generated {new Date(curves.generatedAt).toISOString().slice(0, 10)} from
-					Tangent's Unofficial CharaChorder and Forge Learning Progress Statistic. Unofficial —
-					not affiliated with CharaChorder.{' '}
-					<a href="https://github.com/andy23512/mira" target="_blank" rel="noopener">
-						Source on GitHub
-					</a>.
+					<Rich
+						text={messages.footer(new Date(curves.generatedAt).toISOString().slice(0, 10))}
+						href="https://github.com/andy23512/mira"
+					/>
 				</p>
 			</footer>
 		</div>

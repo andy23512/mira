@@ -1,4 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react';
+import { useLanguage } from '../i18n/LanguageContext.ts';
 import { newRecord, parsePastedRows, parseRecords, type OwnRecords, type RawRecord } from '../lib/records.ts';
 
 interface Props {
@@ -8,6 +9,7 @@ interface Props {
 
 /** Entry for the reader's own practice log. Nothing here is sent anywhere. */
 export function RecordEditor({ value, onChange }: Props) {
+	const { messages } = useLanguage();
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	const [importError, setImportError] = useState<string | null>(null);
 	const [pasteOpen, setPasteOpen] = useState(false);
@@ -47,10 +49,10 @@ export function RecordEditor({ value, onChange }: Props) {
 
 		const parsed = parseRecords(await file.text());
 		if (!parsed) {
-			setImportError('That file is not a Mira records export.');
+			setImportError(messages.importNotMira);
 			return;
 		}
-		if (hasData && !confirm('Replace your current records with the ones in this file?')) {
+		if (hasData && !confirm(messages.confirmReplace)) {
 			return;
 		}
 		setImportError(null);
@@ -60,41 +62,30 @@ export function RecordEditor({ value, onChange }: Props) {
 	const addPastedRows = () => {
 		const { rows, skipped } = parsePastedRows(pasteText);
 		if (rows.length === 0) {
-			setPasteMessage(
-				skipped > 0
-					? `Could not read any of the ${skipped} pasted line${skipped === 1 ? '' : 's'}.`
-					: 'Paste some rows first.',
-			);
+			setPasteMessage(skipped > 0 ? messages.pasteUnreadable(skipped) : messages.pasteEmpty);
 			return;
 		}
 		const existing = value.records.filter((record) => record.date || record.wpm);
 		const added = rows.map((row) => ({ ...newRecord(), ...row }));
 		onChange({ ...value, records: [...existing, ...added] });
-		setPasteMessage(
-			`Added ${added.length} record${added.length === 1 ? '' : 's'}.` +
-				(skipped > 0
-					? ` Skipped ${skipped} line${skipped === 1 ? '' : 's'} that could not be read.`
-					: ''),
-		);
+		setPasteMessage(messages.pasteAdded(added.length, skipped));
 		setPasteText('');
 		setPasteOpen(false);
 	};
 
 	return (
 		<div className="card">
-			<h2>Your records</h2>
+			<h2>{messages.recordsTitle}</h2>
 			<p className="note">
-				Kept in this browser only — Mira has no account and sends nothing anywhere. The start
-				date is the day the device arrived; the spreadsheet counts that as day 0, so the first
-				day of practice is day 1.
+				{messages.recordsNote}
 			</p>
 
 			<div className="record-actions">
 				<button type="button" onClick={exportRecords}>
-					Export records
+					{messages.exportRecords}
 				</button>
 				<button type="button" onClick={() => fileInputRef.current?.click()}>
-					Import records
+					{messages.importRecords}
 				</button>
 				<input
 					ref={fileInputRef}
@@ -111,7 +102,7 @@ export function RecordEditor({ value, onChange }: Props) {
 			)}
 
 			<label className="field">
-				<span>Start date</span>
+				<span>{messages.startDate}</span>
 				<input
 					type="date"
 					value={value.startDate}
@@ -120,8 +111,8 @@ export function RecordEditor({ value, onChange }: Props) {
 			</label>
 
 			<div className="records">
-				<span className="records-head">Date</span>
-				<span className="records-head">Words per minute</span>
+				<span className="records-head">{messages.dateColumn}</span>
+				<span className="records-head">{messages.wpmColumn}</span>
 				<span className="records-head" />
 				{value.records.map((record) => (
 					<Row
@@ -136,17 +127,17 @@ export function RecordEditor({ value, onChange }: Props) {
 
 			<div className="record-actions">
 				<button type="button" onClick={addRow}>
-					Add a record
+					{messages.addRecord}
 				</button>
 				<button type="button" onClick={() => setPasteOpen((open) => !open)}>
-					{pasteOpen ? 'Cancel paste' : 'Paste rows'}
+					{pasteOpen ? messages.cancelPaste : messages.pasteRows}
 				</button>
 			</div>
 
 			{pasteOpen && (
 				<>
 					<label className="field">
-						<span>Paste date,wpm rows — one per line, date as YYYY-MM-DD</span>
+						<span>{messages.pasteLabel}</span>
 						<textarea
 							rows={4}
 							value={pasteText}
@@ -156,7 +147,7 @@ export function RecordEditor({ value, onChange }: Props) {
 					</label>
 					<div>
 						<button type="button" onClick={addPastedRows}>
-							Add rows
+							{messages.addRows}
 						</button>
 					</div>
 				</>
@@ -174,11 +165,12 @@ interface RowProps {
 }
 
 function Row({ record, onDate, onWpm, onRemove }: RowProps) {
+	const { messages } = useLanguage();
 	return (
 		<>
 			<input
 				type="date"
-				aria-label="Record date"
+				aria-label={messages.recordDate}
 				value={record.date}
 				onChange={(event) => onDate(event.target.value)}
 			/>
@@ -187,12 +179,12 @@ function Row({ record, onDate, onWpm, onRemove }: RowProps) {
 				inputMode="decimal"
 				min="1"
 				step="0.1"
-				aria-label="Words per minute"
+				aria-label={messages.wpmColumn}
 				value={record.wpm}
 				onChange={(event) => onWpm(event.target.value)}
 			/>
 			<button type="button" className="link" onClick={onRemove}>
-				Remove
+				{messages.remove}
 			</button>
 		</>
 	);

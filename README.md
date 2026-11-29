@@ -56,6 +56,10 @@ npm run build
 npm run lint
 ```
 
+### Languages
+
+The page is available in English, Traditional Chinese (`zh-TW`) and Japanese (`jp`, shown as `ja` in `<html lang>`). The language is picked from the browser's language on the first visit, and the choice is kept in `localStorage`. There is no i18n library: all text lives in `src/i18n/messages/{en,zh-TW,jp}.ts`, typed by `src/i18n/messages.ts`, so a missing message is a type error. Messages with numbers or names are functions, so each language orders the words and handles plurals its own way. `<a>`, `<code>` and `<em>` may appear in the few messages that need them (see `src/i18n/rich.ts`). The link to the Speed Achievement Stats points at the matching blog edition.
+
 ### Refreshing the data
 
 ```sh

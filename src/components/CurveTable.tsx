@@ -1,4 +1,5 @@
 import { isWithinFit, placePoint, wpmAt, type Series } from '../lib/curves.ts';
+import { useLanguage } from '../i18n/LanguageContext.ts';
 import { rankLabel } from '../lib/format.ts';
 import type { OwnPoint } from '../lib/records.ts';
 
@@ -13,6 +14,7 @@ interface Props {
 
 /** The WCAG-clean twin of the chart: every plotted value, readable without colour. */
 export function CurveTable({ series, points }: Props) {
+	const { messages } = useLanguage();
 	const [minDays, maxDays] = series.daysRange;
 	const days = MILESTONES.filter((day) => day >= minDays && day <= maxDays);
 	const fits = [...series.fits].sort((left, right) => left.tau - right.tau);
@@ -20,19 +22,18 @@ export function CurveTable({ series, points }: Props) {
 	return (
 		<table>
 			<caption>
-				Fitted words per minute for {series.name} at each percentile. Days outside{' '}
-				{minDays}–{maxDays} are left out because the curves were not fitted there.
+				{messages.tableCaption(series.name, minDays, maxDays)}
 			</caption>
 			<thead>
 				<tr>
-					<th scope="col">Day</th>
+					<th scope="col">{messages.tableDay}</th>
 					{fits.map((fit) => (
 						<th key={fit.tau} scope="col">
 							p{fit.tau * 100}
 						</th>
 					))}
-					<th scope="col">Yours</th>
-					<th scope="col">Your percentile</th>
+					<th scope="col">{messages.tableYours}</th>
+					<th scope="col">{messages.tableYourPercentile}</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -50,15 +51,15 @@ export function CurveTable({ series, points }: Props) {
 					const fitted = isWithinFit(series, point.days);
 					return (
 						<tr className="you-row" key={`${point.date}-${point.days}`}>
-							<th scope="row">{point.days} (you)</th>
+							<th scope="row">{messages.tableYouRow(point.days)}</th>
 							{fits.map((fit) => (
 								<td key={fit.tau}>{fitted ? fmt(wpmAt(fit, point.days)) : '—'}</td>
 							))}
 							<td>{fmt(point.wpm)}</td>
 							<td>
 								{fitted
-									? rankLabel(placePoint(series, point.days, point.wpm))
-									: 'outside the fit'}
+									? rankLabel(messages, placePoint(series, point.days, point.wpm))
+									: messages.tableOutsideFit}
 							</td>
 						</tr>
 					);

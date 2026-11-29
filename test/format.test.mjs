@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { ordinal, rankLabel } from '../src/lib/format.ts';
+import { MESSAGES } from '../src/i18n/messages.ts';
 import { SPEED_MILESTONES } from '../src/lib/speedMilestones.ts';
 
 describe('ordinal', () => {
@@ -26,33 +27,47 @@ describe('ordinal', () => {
 });
 
 describe('rankLabel', () => {
+	const en = MESSAGES.en;
+
 	it('names the percentile when there is one', () => {
-		assert.equal(rankLabel({ percentile: 37.5, beyond: null, at: {} }), '38th');
-		assert.equal(rankLabel({ percentile: 90, beyond: null, at: {} }), '90th');
+		assert.equal(rankLabel(en, { percentile: 37.5, beyond: null, at: {} }), '38th');
+		assert.equal(rankLabel(en, { percentile: 90, beyond: null, at: {} }), '90th');
+	});
+
+	it('adds the word percentile in the full form', () => {
+		assert.equal(rankLabel(en, { percentile: 37.5, beyond: null, at: {} }, true), '38th percentile');
+		assert.equal(rankLabel(MESSAGES['zh-TW'], { percentile: 37.5, beyond: null, at: {} }, true), '第 38 百分位');
+		assert.equal(rankLabel(MESSAGES.jp, { percentile: 37.5, beyond: null, at: {} }, true), '38 パーセンタイル');
 	});
 
 	it('names the bound outside the fitted span', () => {
-		assert.equal(rankLabel({ percentile: null, beyond: 'above', at: {} }), 'above p90');
-		assert.equal(rankLabel({ percentile: null, beyond: 'below', at: {} }), 'below p10');
+		assert.equal(rankLabel(en, { percentile: null, beyond: 'above', at: {} }), 'above p90');
+		assert.equal(rankLabel(en, { percentile: null, beyond: 'below', at: {} }), 'below p10');
 	});
 
 	it('shows a dash when it knows neither', () => {
-		assert.equal(rankLabel({ percentile: null, beyond: null, at: {} }), '—');
+		assert.equal(rankLabel(en, { percentile: null, beyond: null, at: {} }), '—');
 	});
 
 	it('does not mistake a percentile of 0 for none', () => {
-		assert.equal(rankLabel({ percentile: 0, beyond: null, at: {} }), '0th');
+		assert.equal(rankLabel(en, { percentile: 0, beyond: null, at: {} }), '0th');
 	});
 });
 
 describe('SPEED_MILESTONES', () => {
-	it('lists distinct speeds from slow to fast, each with a label and a description', () => {
+	it('lists distinct speeds from slow to fast', () => {
 		const speeds = SPEED_MILESTONES.map((m) => m.wpm);
 		assert.deepEqual([...speeds].sort((l, r) => l - r), speeds);
 		assert.equal(new Set(speeds).size, speeds.length);
-		for (const m of SPEED_MILESTONES) {
-			assert.ok(m.label.length > 0 && m.description.length > 0, String(m.wpm));
-		}
 		assert.deepEqual(speeds, [40, 60, 100, 150, 250]);
+	});
+
+	it('is named and described in every language', () => {
+		for (const [language, messages] of Object.entries(MESSAGES)) {
+			for (const m of SPEED_MILESTONES) {
+				assert.ok(messages.milestoneLabels[m.wpm]?.length > 0, `${language} label ${m.wpm}`);
+				assert.ok(messages.milestoneDescriptions[m.wpm]?.length > 0, `${language} description ${m.wpm}`);
+			}
+		}
 	});
 });

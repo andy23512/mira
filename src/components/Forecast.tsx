@@ -1,5 +1,5 @@
 import { type Placement, type Series } from '../lib/curves.ts';
-import { ordinal } from '../lib/format.ts';
+import { useLanguage } from '../i18n/LanguageContext.ts';
 import type { OwnPoint } from '../lib/records.ts';
 import { SPEED_MILESTONES } from '../lib/speedMilestones.ts';
 
@@ -25,13 +25,14 @@ function nearestTau(series: Series, placed: Placement) {
  * fitted over, are named; further out there is nothing behind the number.
  */
 export function Forecast({ series, latest, placed }: Props) {
+	const { messages } = useLanguage();
 	const tau = nearestTau(series, placed);
 	const personalA = latest.wpm / latest.days ** tau.b;
 	const daysToReach = (wpm: number) => (wpm / personalA) ** (1 / tau.b);
 
 	const ahead = SPEED_MILESTONES.filter((milestone) => milestone.wpm > latest.wpm);
 	if (ahead.length === 0) {
-		return <p className="note">Your latest record already clears every milestone tracked here.</p>;
+		return <p className="note">{messages.forecastAllCleared}</p>;
 	}
 
 	const reachable = ahead
@@ -41,8 +42,7 @@ export function Forecast({ series, latest, placed }: Props) {
 	if (reachable.length === 0) {
 		return (
 			<p className="note">
-				Every milestone ahead of your pace falls past day {series.daysRange[1]}, where{' '}
-				{series.name}'s curve is no longer fitted — there is nothing to name a day from.
+				{messages.forecastBeyond(series.daysRange[1], series.name)}
 			</p>
 		);
 	}
@@ -50,8 +50,7 @@ export function Forecast({ series, latest, placed }: Props) {
 	return (
 		<>
 			<p className="note">
-				Carrying your latest record forward at the growth rate of {series.name}'s{' '}
-				{ordinal(tau.tau * 100)} percentile:
+				{messages.forecastIntro(series.name, tau.tau * 100)}
 			</p>
 			<div className="legend">
 				{reachable.map(({ milestone, days }) => (
@@ -60,7 +59,7 @@ export function Forecast({ series, latest, placed }: Props) {
 							className="swatch line"
 							style={{ background: `var(--speed-${milestone.wpm})` }}
 						/>
-						{milestone.wpm} wpm ({milestone.label}) around day {Math.round(days)}
+						{messages.forecastItem(milestone.wpm, messages.milestoneLabels[milestone.wpm], Math.round(days))}
 					</span>
 				))}
 			</div>

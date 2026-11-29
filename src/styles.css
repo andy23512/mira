@@ -153,6 +153,18 @@ a {
 	gap: 20px;
 }
 
+.masthead-top {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.language-field {
+	align-self: flex-end;
+}
+
 .masthead p {
 	margin: 6px 0 0;
 	color: var(--text-secondary);

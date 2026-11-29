@@ -1,6 +1,7 @@
 import * as Plot from '@observablehq/plot';
 import { useEffect, useRef, useState } from 'react';
 import { isWithinFit, placePoint, sampleSeries, type Series } from '../lib/curves.ts';
+import { useLanguage } from '../i18n/LanguageContext.ts';
 import { rankLabel } from '../lib/format.ts';
 import type { OwnPoint } from '../lib/records.ts';
 import { SPEED_MILESTONES } from '../lib/speedMilestones.ts';
@@ -42,6 +43,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 	const host = useRef<HTMLDivElement>(null);
 	const width = useWidth(host);
 	const tokens = useChartTokens();
+	const { messages, count } = useLanguage();
 
 	useEffect(() => {
 		const element = host.current;
@@ -72,7 +74,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 
 		const title = (sample: (typeof samples)[number]) => {
 			const lines = [
-				`Day ${Math.round(sample.days)}`,
+				messages.chartDay(Math.round(sample.days)),
 				`p90   ${fmt(sample.p90)} wpm`,
 				`p75   ${fmt(sample.p75)} wpm`,
 				`p50   ${fmt(sample.p50)} wpm`,
@@ -81,10 +83,10 @@ export function CurveChart({ series, points, records = [] }: Props) {
 			];
 			if (sample.own !== undefined && isWithinFit(series, sample.days)) {
 				const placed = placePoint(series, sample.days, sample.own);
-				const rank = placed.percentile !== null
-					? `${rankLabel(placed)} percentile`
-					: rankLabel(placed);
-				lines.push('', `You   ${fmt(sample.own)} wpm · ${rank}`);
+				lines.push(
+					'',
+					`${messages.chartYou}   ${fmt(sample.own)} wpm · ${rankLabel(messages, placed, true)}`,
+				);
 			}
 			return lines.join('\n');
 		};
@@ -106,7 +108,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 				Plot.text(at, {
 					x: 'days',
 					y: 'wpm',
-					text: () => `${milestone.wpm} · ${milestone.label}`,
+					text: () => `${milestone.wpm} · ${messages.milestoneLabels[milestone.wpm]}`,
 					dx: 6,
 					dy: -6,
 					textAnchor: 'start',
@@ -152,7 +154,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 						Plot.text([points.at(-1)!], {
 							x: 'days',
 							y: 'wpm',
-							text: () => 'You',
+							text: () => messages.chartYou,
 							dy: -14,
 							fill: tokens.textPrimary,
 							fontSize: 11,
@@ -189,7 +191,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 					fill: tokens.textSecondary,
 					fontSize: 11,
 				}),
-				Plot.text(['Days since the device arrived (log scale) →'], {
+				Plot.text([messages.chartXAxis], {
 					frameAnchor: 'bottom',
 					dy: 36,
 					fill: tokens.textSecondary,
@@ -197,7 +199,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 				}),
 				Plot.axisY(wpmTicks, {
 					text: (wpm: number) => String(wpm),
-					label: '↑ Words per minute (log scale)',
+					label: messages.chartYAxis,
 					labelOffset: 46,
 				}),
 				Plot.areaY(samples, { x: 'days', y1: 'p10', y2: 'p90', fill: tokens.bandOuter }),
@@ -225,7 +227,7 @@ export function CurveChart({ series, points, records = [] }: Props) {
 							}),
 							Plot.text([series.denseTo], {
 								x: (day: number) => day,
-								text: () => '← 95% of records',
+								text: () => messages.chartDenseMark,
 								frameAnchor: 'top',
 								dx: -6,
 								dy: -14,
@@ -263,16 +265,12 @@ export function CurveChart({ series, points, records = [] }: Props) {
 		plot.setAttribute('role', 'img');
 		plot.setAttribute(
 			'aria-label',
-			`Percentile learning curves for ${series.name}: words per minute against days of practice, ` +
-				`from the 10th to the 90th percentile. The same values are in the table below. ` +
-				`Dashed reference lines mark notable typing speeds, explained below the chart.` +
-				(records.length > 0
-					? ` The underlying ${records.length.toLocaleString()} records are also plotted as dots.`
-					: ''),
+			messages.chartAria(series.name) +
+				(records.length > 0 ? messages.chartAriaRecords(count(records.length)) : ''),
 		);
 		element.replaceChildren(plot);
 		return () => plot.remove();
-	}, [series, points, records, width, tokens]);
+	}, [series, points, records, width, tokens, messages, count]);
 
 	return <div className="plot" ref={host} />;
 }
