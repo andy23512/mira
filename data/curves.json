@@ -1,5 +1,5 @@
 {
-	"generatedAt": "2026-11-23T17:42:14.960Z",
+	"generatedAt": "2026-11-30T18:44:43.539Z",
 	"source": "data/raw/Processed Data.csv",
 	"model": "wpm = a * days^b, fitted per quantile by minimising pinball loss on log(wpm)",
 	"note": "One record = one observation; the spreadsheet holds no user identity, so these describe the distribution of records, not of people.",
@@ -6554,7 +6554,7 @@
 		},
 		{
 			"name": "CC2",
-			"n": 720,
+			"n": 725,
 			"sufficient": true,
 			"anchored": true,
 			"usable": true,
@@ -6562,7 +6562,7 @@
 				1,
 				563
 			],
-			"denseTo": 341,
+			"denseTo": 452,
 			"wpmRange": [
 				3,
 				307
@@ -6570,38 +6570,38 @@
 			"fits": [
 				{
 					"tau": 0.1,
-					"a": 9.316298,
-					"b": 0.246139,
-					"pinballLoss": 0.08319
+					"a": 9.357818,
+					"b": 0.244116,
+					"pinballLoss": 0.082712
 				},
 				{
 					"tau": 0.25,
 					"a": 11,
-					"b": 0.303613,
-					"pinballLoss": 0.144345
+					"b": 0.296322,
+					"pinballLoss": 0.145852
 				},
 				{
 					"tau": 0.5,
-					"a": 13.466532,
-					"b": 0.317933,
-					"pinballLoss": 0.167146
+					"a": 13.548815,
+					"b": 0.316111,
+					"pinballLoss": 0.168741
 				},
 				{
 					"tau": 0.75,
-					"a": 18.76077,
-					"b": 0.271801,
-					"pinballLoss": 0.143087
+					"a": 19.108592,
+					"b": 0.264965,
+					"pinballLoss": 0.143538
 				},
 				{
 					"tau": 0.9,
 					"a": 20,
-					"b": 0.375611,
-					"pinballLoss": 0.092682
+					"b": 0.372735,
+					"pinballLoss": 0.093107
 				}
 			],
 			"leastSquares": {
-				"a": 13.853462,
-				"b": 0.305133
+				"a": 14.043847,
+				"b": 0.299257
 			},
 			"crossings": [],
 			"points": [
@@ -8892,6 +8892,26 @@
 				{
 					"days": 494,
 					"wpm": 45
+				},
+				{
+					"days": 495,
+					"wpm": 46
+				},
+				{
+					"days": 496,
+					"wpm": 45
+				},
+				{
+					"days": 497,
+					"wpm": 42
+				},
+				{
+					"days": 498,
+					"wpm": 41
+				},
+				{
+					"days": 501,
+					"wpm": 44
 				},
 				{
 					"days": 1,
@@ -11713,7 +11733,7 @@
 		},
 		{
 			"name": "CC1 & CC2 & M4G",
-			"n": 2744,
+			"n": 2749,
 			"sufficient": true,
 			"anchored": true,
 			"usable": true,
@@ -11721,7 +11741,7 @@
 				1,
 				1351
 			],
-			"denseTo": 461,
+			"denseTo": 466,
 			"wpmRange": [
 				2,
 				307
@@ -11730,37 +11750,37 @@
 				{
 					"tau": 0.1,
 					"a": 6,
-					"b": 0.35527,
-					"pinballLoss": 0.095805
+					"b": 0.351643,
+					"pinballLoss": 0.095979
 				},
 				{
 					"tau": 0.25,
 					"a": 8,
-					"b": 0.378875,
-					"pinballLoss": 0.156005
+					"b": 0.377921,
+					"pinballLoss": 0.156616
 				},
 				{
 					"tau": 0.5,
-					"a": 10.633571,
-					"b": 0.373618,
-					"pinballLoss": 0.179605
+					"a": 10.684991,
+					"b": 0.37185,
+					"pinballLoss": 0.180103
 				},
 				{
 					"tau": 0.75,
-					"a": 13.5381,
-					"b": 0.377057,
-					"pinballLoss": 0.142494
+					"a": 13.558495,
+					"b": 0.376372,
+					"pinballLoss": 0.142767
 				},
 				{
 					"tau": 0.9,
 					"a": 18,
-					"b": 0.38006,
-					"pinballLoss": 0.083812
+					"b": 0.378964,
+					"pinballLoss": 0.083928
 				}
 			],
 			"leastSquares": {
-				"a": 10.308833,
-				"b": 0.375264
+				"a": 10.348683,
+				"b": 0.373632
 			},
 			"crossings": [],
 			"points": [
@@ -20535,6 +20555,26 @@
 				{
 					"days": 494,
 					"wpm": 45
+				},
+				{
+					"days": 495,
+					"wpm": 46
+				},
+				{
+					"days": 496,
+					"wpm": 45
+				},
+				{
+					"days": 497,
+					"wpm": 42
+				},
+				{
+					"days": 498,
+					"wpm": 41
+				},
+				{
+					"days": 501,
+					"wpm": 44
 				},
 				{
 					"days": 1,
